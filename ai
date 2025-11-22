@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roblox动态白名单管理系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --gray: #6b7280;
+            --card-bg: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.2rem;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            padding: 20px;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .lists-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .list {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .list-header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .list-body {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .list-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .list-item-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .user-details h4 {
+            margin-bottom: 4px;
+        }
+
+        .user-details p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f3f4f6;
+            color: var(--gray);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover {
+            background: #e5e7eb;
+        }
+
+        .action-btn.delete:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .github-section {
+            margin-top: 30px;
+        }
+
+        .github-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            padding: 25px;
+        }
+
+        .github-status {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--success);
+        }
+
+        .status-text {
+            font-weight: 600;
+        }
+
+        .last-sync {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .github-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #d1d5db;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            max-width: 300px;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            background: var(--success);
+        }
+        
+        .notification.warning {
+            background: var(--warning);
+        }
+        
+        .notification.error {
+            background: var(--danger);
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .input-error {
+            border-color: var(--danger) !important;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2) !important;
+        }
+        
+        .error-message {
+            color: var(--danger);
+            font-size: 0.8rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .lists-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fab fa-roblox"></i> Roblox动态白名单管理系统</h1>
+            <p class="subtitle">自动管理白名单和黑名单，并同步到GitHub仓库</p>
+        </header>
+
+        <div class="dashboard">
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-user-plus"></i> 添加用户</h2>
+                </div>
+                <div class="card-body">
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-value" id="whitelist-count">0</div>
+                            <div class="stat-label">白名单用户</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="blacklist-count">0</div>
+                            <div class="stat-label">黑名单用户</div>
+                        </div>
+                    </div>
+
+                    <form id="user-form">
+                        <div class="form-group">
+                            <label for="username">Roblox用户名</label>
+                            <input type="text" id="username" placeholder="输入Roblox用户名" required>
+                            <div class="error-message" id="username-error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="user-id">用户ID (可选)</label>
+                            <input type="text" id="user-id" placeholder="输入用户ID">
+                            <div class="error-message" id="userid-error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="list-type">添加到列表</label>
+                            <select id="list-type">
+                                <option value="whitelist">白名单</option>
+                                <option value="blacklist">黑名单</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fas fa-plus-circle"></i> 添加用户
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-sync-alt"></i> 快速操作</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <button class="btn btn-success btn-block" id="sync-btn">
+                            <i class="fas fa-cloud-upload-alt"></i> 同步到GitHub
+                        </button>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-warning btn-block" id="import-btn">
+                            <i class="fas fa-file-import"></i> 从GitHub导入
+                        </button>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-danger btn-block" id="clear-btn">
+                            <i class="fas fa-trash-alt"></i> 清空所有列表
+                        </button>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-primary btn-block" id="export-btn">
+                            <i class="fas fa-file-export"></i> 导出为JSON
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="lists-container">
+            <div class="list">
+                <div class="list-header">
+                    <h2><i class="fas fa-list-alt"></i> 白名单</h2>
+                    <span class="badge" id="whitelist-badge">0 用户</span>
+                </div>
+                <div class="list-body" id="whitelist-body">
+                    <!-- 白名单用户将通过JavaScript动态添加 -->
+                </div>
+            </div>
+
+            <div class="list">
+                <div class="list-header">
+                    <h2><i class="fas fa-ban"></i> 黑名单</h2>
+                    <span class="badge" id="blacklist-badge">0 用户</span>
+                </div>
+                <div class="list-body" id="blacklist-body">
+                    <!-- 黑名单用户将通过JavaScript动态添加 -->
+                </div>
+            </div>
+        </div>
+
+        <div class="github-section">
+            <div class="github-card">
+                <div class="github-status">
+                    <div class="status-indicator"></div>
+                    <div class="status-text">已连接到GitHub</div>
+                </div>
+                <p class="last-sync" id="last-sync">最后同步: 未同步</p>
+                <div class="github-actions">
+                    <button class="btn btn-primary" id="github-settings">
+                        <i class="fas fa-cog"></i> GitHub设置
+                    </button>
+                    <button class="btn btn-success" id="manual-sync">
+                        <i class="fas fa-sync"></i> 手动同步
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 从localStorage加载数据或使用默认数据
+        let whitelist = JSON.parse(localStorage.getItem('roblox_whitelist')) || [
+            { id: 123456789, username: "JohnDoe123" },
+            { id: 987654321, username: "RobloxStar" },
+            { id: 456123789, username: "BuilderGuru" }
+        ];
+
+        let blacklist = JSON.parse(localStorage.getItem('roblox_blacklist')) || [
+            { id: 111222333, username: "CheaterHater" },
+            { id: 444555666, username: "SpammerPro" }
+        ];
+
+        // 保存数据到localStorage
+        function saveData() {
+            localStorage.setItem('roblox_whitelist', JSON.stringify(whitelist));
+            localStorage.setItem('roblox_blacklist', JSON.stringify(blacklist));
+        }
+
+        // 改进的通知系统
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // 触发动画
+            setTimeout(() => notification.classList.add('show'), 100);
+            
+            // 自动隐藏
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // 验证用户名格式（基本验证）
+        function validateUsername(username) {
+            return username.length >= 3 && username.length <= 20 && /^[a-zA-Z0-9_]+$/.test(username);
+        }
+
+        // 验证用户ID
+        function validateUserId(userId) {
+            return userId === '' || /^\d+$/.test(userId);
+        }
+
+        // 检查用户是否已存在
+        function userExists(username, userId, listType) {
+            const list = listType === 'whitelist' ? whitelist : blacklist;
+            return list.some(user => 
+                user.username.toLowerCase() === username.toLowerCase() || 
+                (userId && user.id.toString() === userId)
+            );
+        }
+
+        // 更新列表计数
+        function updateCounts() {
+            document.getElementById('whitelist-count').textContent = whitelist.length;
+            document.getElementById('blacklist-count').textContent = blacklist.length;
+            
+            document.getElementById('whitelist-badge').textContent = `${whitelist.length} 用户`;
+            document.getElementById('blacklist-badge').textContent = `${blacklist.length} 用户`;
+        }
+
+        // 渲染列表
+        function renderLists() {
+            const whitelistBody = document.getElementById('whitelist-body');
+            const blacklistBody = document.getElementById('blacklist-body');
+            
+            // 清空列表
+            whitelistBody.innerHTML = '';
+            blacklistBody.innerHTML = '';
+            
+            // 渲染白名单
+            if (whitelist.length === 0) {
+                whitelistBody.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-users"></i>
+                        <h3>白名单为空</h3>
+                        <p>添加用户到白名单以开始管理</p>
+                    </div>
+                `;
+            } else {
+                whitelist.forEach(user => {
+                    const initials = user.username.substring(0, 2).toUpperCase();
+                    const listItem = document.createElement('div');
+                    listItem.className = 'list-item';
+                    listItem.innerHTML = `
+                        <div class="list-item-info">
+                            <div class="avatar">${initials}</div>
+                            <div class="user-details">
+                                <h4>${user.username}</h4>
+                                <p>ID: ${user.id}</p>
+                                ${user.addedAt ? `<small>添加时间: ${new Date(user.addedAt).toLocaleDateString()}</small>` : ''}
+                            </div>
+                        </div>
+                        <div class="actions">
+                            <button class="action-btn delete" title="移除">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    whitelistBody.appendChild(listItem);
+                    
+                    // 添加删除事件
+                    listItem.querySelector('.delete').addEventListener('click', () => {
+                        removeUser('whitelist', user.id, user.username);
+                    });
+                });
+            }
+            
+            // 渲染黑名单
+            if (blacklist.length === 0) {
+                blacklistBody.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-user-slash"></i>
+                        <h3>黑名单为空</h3>
+                        <p>添加用户到黑名单以限制访问</p>
+                    </div>
+                `;
+            } else {
+                blacklist.forEach(user => {
+                    const initials = user.username.substring(0, 2).toUpperCase();
+                    const listItem = document.createElement('div');
+                    listItem.className = 'list-item';
+                    listItem.innerHTML = `
+                        <div class="list-item-info">
+                            <div class="avatar">${initials}</div>
+                            <div class="user-details">
+                                <h4>${user.username}</h4>
+                                <p>ID: ${user.id}</p>
+                                ${user.addedAt ? `<small>添加时间: ${new Date(user.addedAt).toLocaleDateString()}</small>` : ''}
+                            </div>
+                        </div>
+                        <div class="actions">
+                            <button class="action-btn delete" title="移除">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    blacklistBody.appendChild(listItem);
+                    
+                    // 添加删除事件
+                    listItem.querySelector('.delete').addEventListener('click', () => {
+                        removeUser('blacklist', user.id, user.username);
+                    });
+                });
+            }
+            
+            updateCounts();
+        }
+
+        // 添加用户
+        function addUser(username, userId, listType) {
+            // 验证输入
+            if (!validateUsername(username)) {
+                showNotification('用户名格式无效（3-20位字母、数字或下划线）', 'error');
+                return false;
+            }
+            
+            if (!validateUserId(userId)) {
+                showNotification('用户ID必须为数字', 'error');
+                return false;
+            }
+            
+            // 检查重复
+            if (userExists(username, userId, listType)) {
+                showNotification('用户已存在于该列表中', 'error');
+                return false;
+            }
+            
+            // 检查是否在另一个列表中
+            const otherList = listType === 'whitelist' ? blacklist : whitelist;
+            const inOtherList = otherList.some(user => 
+                user.username.toLowerCase() === username.toLowerCase() || 
+                (userId && user.id.toString() === userId)
+            );
+            
+            if (inOtherList) {
+                if (!confirm(`该用户已在${listType === 'whitelist' ? '黑名单' : '白名单'}中，是否继续添加？`)) {
+                    return false;
+                }
+            }
+            
+            const id = userId ? parseInt(userId) : Math.floor(100000000 + Math.random() * 900000000);
+            
+            const user = {
+                id: id,
+                username: username,
+                addedAt: new Date().toISOString()
+            };
+            
+            if (listType === 'whitelist') {
+                whitelist.push(user);
+            } else {
+                blacklist.push(user);
+            }
+            
+            saveData();
+            renderLists();
+            showNotification(`已添加 ${username} 到${listType === 'whitelist' ? '白名单' : '黑名单'}`, 'success');
+            return true;
+        }
+
+        // 移除用户
+        function removeUser(listType, userId, username) {
+            if (!confirm(`确定要从${listType === 'whitelist' ? '白名单' : '黑名单'}中移除 ${username} 吗？`)) {
+                return;
+            }
+            
+            if (listType === 'whitelist') {
+                whitelist = whitelist.filter(user => user.id !== userId);
+            } else {
+                blacklist = blacklist.filter(user => user.id !== userId);
+            }
+            
+            saveData();
+            renderLists();
+            showNotification(`已从${listType === 'whitelist' ? '白名单' : '黑名单'}中移除 ${username}`, 'warning');
+        }
+
+        // 模拟GitHub同步（添加加载状态）
+        function syncToGitHub() {
+            const syncBtn = document.getElementById('sync-btn');
+            const originalText = syncBtn.innerHTML;
+            
+            syncBtn.innerHTML = '<div class="loading"></div> 同步中...';
+            syncBtn.disabled = true;
+            
+            // 模拟API调用延迟
+            setTimeout(() => {
+                // 在实际应用中，这里会调用GitHub API
+                showNotification('已成功同步到GitHub仓库', 'success');
+                
+                // 更新最后同步时间
+                const now = new Date();
+                document.getElementById('last-sync').textContent = 
+                    `最后同步: ${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 ${now.getHours()}:${now.getMinutes().toString().padStart(2, '0')}`;
+                
+                // 恢复按钮状态
+                syncBtn.innerHTML = originalText;
+                syncBtn.disabled = false;
+            }, 2000);
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 首先渲染列表
+            renderLists();
+            
+            // 表单提交事件
+            document.getElementById('user-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const username = document.getElementById('username').value.trim();
+                const userId = document.getElementById('user-id').value.trim();
+                const listType = document.getElementById('list-type').value;
+                
+                if (username) {
+                    if (addUser(username, userId, listType)) {
+                        this.reset();
+                    }
+                }
+            });
+            
+            // 实时表单验证
+            document.getElementById('username').addEventListener('input', function() {
+                const errorElement = document.getElementById('username-error');
+                if (!validateUsername(this.value)) {
+                    this.classList.add('input-error');
+                    errorElement.style.display = 'block';
+                    errorElement.textContent = '用户名格式无效（3-20位字母、数字或下划线）';
+                } else {
+                    this.classList.remove('input-error');
+                    errorElement.style.display = 'none';
+                }
+            });
+            
+            document.getElementById('user-id').addEventListener('input', function() {
+                const errorElement = document.getElementById('userid-error');
+                if (!validateUserId(this.value)) {
+                    this.classList.add('input-error');
+                    errorElement.style.display = 'block';
+                    errorElement.textContent = '用户ID必须为数字';
+                } else {
+                    this.classList.remove('input-error');
+                    errorElement.style.display = 'none';
+                }
+            });
+            
+            // 同步到GitHub按钮
+            document.getElementById('sync-btn').addEventListener('click', syncToGitHub);
+            
+            // 清空所有列表
+            document.getElementById('clear-btn').addEventListener('click', function() {
+                if (confirm('确定要清空所有列表吗？此操作不可撤销。')) {
+                    whitelist = [];
+                    blacklist = [];
+                    saveData();
+                    renderLists();
+                    showNotification('已清空所有列表', 'warning');
+                }
+            });
+            
+            // 导出为JSON
+            document.getElementById('export-btn').addEventListener('click', function() {
+                const data = {
+                    whitelist: whitelist,
+                    blacklist: blacklist
+                };
+                
+                const dataStr = JSON.stringify(data, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                
+                // 创建下载链接
+                const url = URL.createObjectURL(dataBlob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'roblox-whitelist-data.json';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                showNotification('数据已导出为JSON文件', 'success');
+            });
+            
+            // GitHub设置按钮
+            document.getElementById('github-settings').addEventListener('click', function() {
+                alert('GitHub设置功能将在完整版本中实现');
+            });
+            
+            // 手动同步按钮
+            document.getElementById('manual-sync').addEventListener('click', function() {
+                syncToGitHub();
+            });
+            
+            // 从GitHub导入按钮
+            document.getElementById('import-btn').addEventListener('click', function() {
+                // 在实际应用中，这里会从GitHub仓库导入数据
+                alert('从GitHub导入功能将在完整版本中实现');
+            });
+        });
+    </script>
+</body>
+</html>
